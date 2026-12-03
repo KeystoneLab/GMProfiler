@@ -1,0 +1,47 @@
+name: Bug report
+description: Something is wrong, crashes, or a number looks incorrect.
+labels: [bug]
+body:
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      options:
+        - GM Client Profiler
+        - GM Net Profiler
+        - Both
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Plugin version (Edit > Plugins), Unreal Engine version, graphics API.
+      placeholder: "1.0.0, UE 5.6.1, DirectX 12"
+    validations:
+      required: true
+  - type: dropdown
+    id: mode
+    attributes:
+      label: How you recorded
+      options:
+        - Editor Play (PIE)
+        - Editor -game
+        - Packaged game (Development / DebugGame)
+        - Dedicated server
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Steps, what you expected and what you saw.
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Report or log
+      description: >
+        Attach the HTML report or the Saved/Logs log if you can. Issues are public: remove anything you do not want to share first.

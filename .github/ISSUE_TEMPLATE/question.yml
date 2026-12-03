@@ -1,0 +1,21 @@
+name: Question
+description: How do I ...? What does this number mean?
+labels: [question]
+body:
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      options:
+        - GM Client Profiler
+        - GM Net Profiler
+        - Both
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: Include your Unreal Engine version if it matters.
+    validations:
+      required: true
