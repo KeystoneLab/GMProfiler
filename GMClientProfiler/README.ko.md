@@ -405,7 +405,7 @@ UnrealEditor.exe MyGame.uproject /Game/Maps/Benchmark -game -GMClientProfilerRep
 `-CI`, `-Max*`, `-Quit` 는 `-ReportAfter` 가 필요합니다. 없으면 무시되고 로그에 그렇게 나옵니다.
 
 CI 모드에서는 로그에서 프로파일러의 마지막 줄이 모든 것을 말해 줍니다. 예:
-`[GM Client Profiler] FAIL: 7.20% of frames over budget (max 5.00%) | report: C:\...\20261126_...html`.
+`[GM Client Profiler] FAIL: 7.20% of frames over budget (max 5.00%) | report: C:\...\20260101_...html`.
 
 `-Quit` 와 함께면 리포트를 먼저 쓰고 엔진이 종료됩니다. 드라이버 셰이더 캐시가 그 게임에 대해 아직 비어 있는 기계
 (첫 실행)에서는 엔진이 프로세스를 끝내기 전에 아직 프리캐싱 중인 PSO 를 모두 마치므로 몇 분 걸릴 수 있습니다. 이 플러그인

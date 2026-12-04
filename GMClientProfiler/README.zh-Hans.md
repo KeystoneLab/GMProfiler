@@ -364,7 +364,7 @@ UnrealEditor.exe MyGame.uproject /Game/Maps/Benchmark -game -GMClientProfilerRep
 `-CI`、`-Max*` 和 `-Quit` 需要 `-ReportAfter`；没有它时会被忽略，日志中会说明。
 
 在 CI 模式下，日志中性能分析器的最后一行说明一切，例如
-`[GM Client Profiler] FAIL: 7.20% of frames over budget (max 5.00%) | report: C:\...\20261126_...html`。
+`[GM Client Profiler] FAIL: 7.20% of frames over budget (max 5.00%) | report: C:\...\20260101_...html`。
 
 使用 `-Quit` 时会先写出报告，然后引擎关闭。在驱动着色器缓存对该游戏仍为空的机器上（首次运行），引擎会在进程结束前完成所有仍在
 预缓存的 PSO，可能需要几分钟；没有本插件也会这样。日志会说明还剩多少。请给 CI 步骤足够的时间，或事先运行一次游戏。

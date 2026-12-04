@@ -410,7 +410,7 @@ UnrealEditor.exe MyGame.uproject /Game/Maps/Benchmark -game -GMClientProfilerRep
 `-CI`、`-Max*`、`-Quit` には `-ReportAfter` が必要です。ないと無視され、ログにそう出ます。
 
 CI モードでは、ログのプロファイラの最後の行がすべてを語ります。例:
-`[GM Client Profiler] FAIL: 7.20% of frames over budget (max 5.00%) | report: C:\...\20261126_...html`。
+`[GM Client Profiler] FAIL: 7.20% of frames over budget (max 5.00%) | report: C:\...\20260101_...html`。
 
 `-Quit` と一緒なら、先にレポートを書き出してからエンジンが終了します。ドライバーのシェーダーキャッシュがそのゲームについて
 まだ空のマシン(初回実行)では、エンジンがプロセスを終える前にプリキャッシュ中の PSO をすべて終えるため、数分かかることがあります。
