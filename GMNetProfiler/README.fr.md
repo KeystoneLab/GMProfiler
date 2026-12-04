@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [Deutsch](README.de.md) · **Français**
 
-> **À propos de la traduction :** cette page est une traduction de l’original anglais et n’a pas encore été relue par un locuteur natif. Si quelque chose sonne mal ou semble faux, c’est l’[original anglais](README.md) qui fait foi. Signalez-le dans les [Issues](https://github.com/dgaplove123/GMProfiler/issues) et nous le corrigerons.
+> **À propos de la traduction :** cette page est une traduction de l’original anglais et n’a pas encore été relue par un locuteur natif. Si quelque chose sonne mal ou semble faux, c’est l’[original anglais](README.md) qui fait foi. Signalez-le dans les [Issues](https://github.com/KeystoneLab/GMProfiler/issues) et nous le corrigerons.
 
 Coût du tick serveur et trafic réseau pour les jeux multijoueur Unreal Engine : le world tick découpé en réception réseau, tick des
 acteurs et envoi réseau, octets et paquets par frame, perte de paquets, aller-retour, et quelles connexions ont épuisé leur bande passante.

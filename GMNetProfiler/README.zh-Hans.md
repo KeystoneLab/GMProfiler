@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文** · [Deutsch](README.de.md) · [Français](README.fr.md)
 
-> **翻译说明：** 本页由英文原文翻译而来，尚未经过母语人士审校。如有不通顺或错误之处，请以[英文原文](README.md)为准，并欢迎在 [Issues](https://github.com/dgaplove123/GMProfiler/issues) 中告诉我们，我们会修正。
+> **翻译说明：** 本页由英文原文翻译而来，尚未经过母语人士审校。如有不通顺或错误之处，请以[英文原文](README.md)为准，并欢迎在 [Issues](https://github.com/KeystoneLab/GMProfiler/issues) 中告诉我们，我们会修正。
 
 虚幻引擎多人游戏的服务器 Tick 开销和网络流量：拆分为网络接收、Actor Tick 和网络发送的 World Tick，每帧的字节和数据包、丢包、往返时间，
 以及哪些连接用尽了带宽。在服务器（或客户端）上逐帧记录，并写成 HTML 报告。无需设置、无需账号、无需额外端口。

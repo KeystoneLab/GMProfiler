@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · **Deutsch** · [Français](README.fr.md)
 
-> **Hinweis zur Übersetzung:** Diese Seite ist eine Übersetzung des englischen Originals und wurde noch nicht von Muttersprachlern geprüft. Wenn etwas holprig oder falsch klingt, gilt das [englische Original](README.md). Bitte melden Sie es in den [Issues](https://github.com/dgaplove123/GMProfiler/issues), dann korrigieren wir es.
+> **Hinweis zur Übersetzung:** Diese Seite ist eine Übersetzung des englischen Originals und wurde noch nicht von Muttersprachlern geprüft. Wenn etwas holprig oder falsch klingt, gilt das [englische Original](README.md). Bitte melden Sie es in den [Issues](https://github.com/KeystoneLab/GMProfiler/issues), dann korrigieren wir es.
 
 Server-Tick-Kosten und Netzwerkverkehr für Unreal-Engine-Multiplayer-Spiele: der World Tick aufgeteilt in Net Receive, Actor Tick und
 Net Send, Bytes und Pakete pro Frame, Paketverlust, Round Trip und welche Verbindungen ihre Bandbreite ausgeschöpft haben. In jedem Frame

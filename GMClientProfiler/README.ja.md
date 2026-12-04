@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · **日本語** · [简体中文](README.zh-Hans.md) · [Deutsch](README.de.md) · [Français](README.fr.md)
 
-> **翻訳について:** このページは英語の原文を翻訳したもので、まだネイティブスピーカーの確認を受けていません。不自然な箇所や誤りがあれば[英語の原文](README.md)が正となります。[Issues](https://github.com/dgaplove123/GMProfiler/issues) でお知らせいただければ修正します。
+> **翻訳について:** このページは英語の原文を翻訳したもので、まだネイティブスピーカーの確認を受けていません。不自然な箇所や誤りがあれば[英語の原文](README.md)が正となります。[Issues](https://github.com/KeystoneLab/GMProfiler/issues) でお知らせいただければ修正します。
 
 Unreal Engine ゲームのフレーム時間、ゲーム / レンダー / RHI スレッド、GPU、ドローコール、メモリ、ロード、カクつきを毎フレーム記録し、
 ブラウザやエディタ内でそのまま読める HTML レポートに書き出します。

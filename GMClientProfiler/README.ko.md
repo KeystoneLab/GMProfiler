@@ -2,7 +2,7 @@
 
 [English](README.md) · **한국어** · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [Deutsch](README.de.md) · [Français](README.fr.md)
 
-> **번역 안내:** 이 페이지는 영어 원문을 번역한 것으로, 아직 원어민 검토를 거치지 않았습니다. 어색하거나 틀린 곳이 있으면 [영어 원문](README.md)이 기준입니다. [Issues](https://github.com/dgaplove123/GMProfiler/issues)로 알려 주시면 고치겠습니다.
+> **번역 안내:** 이 페이지는 영어 원문을 번역한 것으로, 아직 원어민 검토를 거치지 않았습니다. 어색하거나 틀린 곳이 있으면 [영어 원문](README.md)이 기준입니다. [Issues](https://github.com/KeystoneLab/GMProfiler/issues)로 알려 주시면 고치겠습니다.
 
 언리얼 엔진 게임의 프레임 시간, 게임 / 렌더 / RHI 스레드, GPU, 드로우 콜, 메모리, 로딩, 끊김을 매 프레임 기록해서
 브라우저나 에디터 안에서 바로 읽을 수 있는 HTML 리포트로 씁니다.

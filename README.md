@@ -19,8 +19,8 @@ This repository holds documentation only. The plugin source is delivered through
 
 ## Support
 
-- **Bug reports and questions:** [open an issue](https://github.com/dgaplove123/GMProfiler/issues/new/choose).
-  Search the [existing issues](https://github.com/dgaplove123/GMProfiler/issues?q=is%3Aissue) first: your question may already be answered.
+- **Bug reports and questions:** [open an issue](https://github.com/KeystoneLab/GMProfiler/issues/new/choose).
+  Search the [existing issues](https://github.com/KeystoneLab/GMProfiler/issues?q=is%3Aissue) first: your question may already be answered.
   Any of the six languages is fine.
 - **Email:** dgaplove123@gmail.com (for things you prefer not to post publicly).
 
@@ -37,4 +37,4 @@ Issues are public. Before attaching a report or log, check it for anything you d
 
 Fab 에서 판매하는 언리얼 엔진 플러그인 두 개(GM Client Profiler, GM Net Profiler)의 문서와 지원 창구입니다.
 위 표에서 한국어 설명서를 보실 수 있습니다(원어민 검토 전 번역이며 영어판이 기준입니다). 문의·버그 신고는
-[Issues](https://github.com/dgaplove123/GMProfiler/issues/new/choose) 나 위 이메일로 보내 주세요. 한국어로 쓰셔도 됩니다.
+[Issues](https://github.com/KeystoneLab/GMProfiler/issues/new/choose) 나 위 이메일로 보내 주세요. 한국어로 쓰셔도 됩니다.

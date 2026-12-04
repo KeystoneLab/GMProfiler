@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · **简体中文** · [Deutsch](README.de.md) · [Français](README.fr.md)
 
-> **翻译说明：** 本页由英文原文翻译而来，尚未经过母语人士审校。如有不通顺或错误之处，请以[英文原文](README.md)为准，并欢迎在 [Issues](https://github.com/dgaplove123/GMProfiler/issues) 中告诉我们，我们会修正。
+> **翻译说明：** 本页由英文原文翻译而来，尚未经过母语人士审校。如有不通顺或错误之处，请以[英文原文](README.md)为准，并欢迎在 [Issues](https://github.com/KeystoneLab/GMProfiler/issues) 中告诉我们，我们会修正。
 
 逐帧记录虚幻引擎游戏的帧时间、游戏 / 渲染 / RHI 线程、GPU、绘制调用、内存、加载和卡顿，并写成可在浏览器或编辑器中直接阅读的
 HTML 报告。报告用通俗的话告诉你：游戏是否正常、问题出在哪里、应该先做什么。

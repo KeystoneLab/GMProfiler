@@ -2,7 +2,7 @@
 
 [English](README.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [简体中文](README.zh-Hans.md) · [Deutsch](README.de.md) · **Français**
 
-> **À propos de la traduction :** cette page est une traduction de l’original anglais et n’a pas encore été relue par un locuteur natif. Si quelque chose sonne mal ou semble faux, c’est l’[original anglais](README.md) qui fait foi. Signalez-le dans les [Issues](https://github.com/dgaplove123/GMProfiler/issues) et nous le corrigerons.
+> **À propos de la traduction :** cette page est une traduction de l’original anglais et n’a pas encore été relue par un locuteur natif. Si quelque chose sonne mal ou semble faux, c’est l’[original anglais](README.md) qui fait foi. Signalez-le dans les [Issues](https://github.com/KeystoneLab/GMProfiler/issues) et nous le corrigerons.
 
 Temps de frame, threads game / rendu / RHI, GPU, draw calls, mémoire, chargements et saccades pour les jeux Unreal Engine,
 enregistrés à chaque frame et écrits dans un rapport HTML à lire dans un navigateur ou directement dans l’éditeur.
