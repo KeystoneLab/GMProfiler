@@ -20,6 +20,7 @@ frame by frame against them (see [Accuracy](#accuracy)).
   5.8.4 with GM Net Profiler, which measures servers).
 - Development tool only: the plugin is excluded from Shipping builds. It opens no network ports and sends nothing anywhere.
 - Works alongside GM Net Profiler (different console prefix, hotkeys and overlay corner).
+- UE 5.8+: AI assistants (Claude, Cursor, any MCP client) can read your recordings and start one: see [AI assistants (MCP, UE 5.8+)](#ai-assistants-mcp-ue-58).
 
 ## Your first report in five minutes
 
@@ -247,6 +248,44 @@ a bookmark in it. **Open in Unreal Insights** opens the trace of the report on s
 - Tracing adds some cost to every frame. The run settings of the report say whether it was on, so runs with and without
   it are not compared by accident; the frame in which the trace started is kept out of the figures.
 - **Copy as launch options** copies the command line that records the same way in a packaged development build or server.
+
+## AI assistants (MCP, UE 5.8+)
+
+On Unreal Engine 5.8 and later the plugin also gives AI assistants (Claude, Cursor, VS Code Copilot or any MCP client)
+read access to your recordings through the engine's Model Context Protocol server. Ask in plain words, for example
+"Why did my game hitch in the last capture?", "What is the most expensive thing on the game thread?" or
+"Did my change make it worse?"; the assistant calls the tools below and answers from your captures.
+
+Set up once:
+
+1. Enable **Model Context Protocol** (Edit > Plugins, Experimental) and restart the editor.
+2. Start its server: Project Settings > Plugins > Model Context Protocol > **Auto Start Server**, or start the editor
+   with `-ModelContextProtocolStartServer`. It listens on `http://127.0.0.1:8000/mcp` (local connections only).
+3. Connect your assistant to that address. Claude Code: `claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`.
+
+The tools are in the toolset `GMClientProfilerToolset` (the engine's tool search lists it under `list_toolsets`):
+
+| Tool | Answers |
+|---|---|
+| ListCaptures | Recordings, newest first (filter by role: Editor, Game, Client, Server) |
+| GetCaptureSummary | Key numbers (p50, p99, 1% low, hitches) and the recommended fixes with their evidence |
+| GetHitchCauses | Causes ranked by hitches explained, and per hitch frame the call path down to the scope that grew |
+| GetHotPaths | Per thread, the scopes with the most own time, the call tree and time by kind of work |
+| GetMetricTimeline | Any per-frame metric (frame, threads, GPU, GC, loads, PSO, memory) over time |
+| CompareCaptures | Before/after per metric, regression verdict, warnings when not comparable, comparison page |
+| GetRecordingStatus, StartRecording, StopRecording | Record Play In Editor (the assistant asks before recording) |
+
+Hitch call paths and hot paths need a capture recorded with an Unreal Insights trace.
+
+Notes:
+
+- Read-only except recording: the tools read the reports in `Saved/Profiling/GMClientProfiler`; they change nothing else.
+- The MCP server and its port belong to Unreal's Model Context Protocol plugin and run only when you enable and start
+  it; GM Client Profiler opens no port of its own. Reports never leave your machine unless your assistant sends them.
+- On 5.8 the plugin depends on the engine's experimental **Toolset Registry** plugin, which the editor then enables (with
+  Python Editor Script Plugin, Editor Scripting Utilities and File Sandbox). To leave them off, remove the
+  `GMClientProfilerCoreMCP` and `GMClientProfilerMCP` modules and the `ToolsetRegistry` entry from `GMClientProfiler.uplugin`.
+- Editor only, Windows only. UE 5.4 to 5.7 versions of the plugin do not contain the toolset.
 
 ## Languages
 

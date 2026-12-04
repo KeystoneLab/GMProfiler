@@ -22,6 +22,7 @@ avec eux (voir [Précision](#précision)).
   5.8.4 avec GM Net Profiler, qui mesure les serveurs).
 - Outil de développement uniquement : le plugin est exclu des builds Shipping. Il n’ouvre aucun port réseau et n’envoie rien nulle part.
 - Fonctionne avec GM Net Profiler (préfixe de console, raccourcis et coin d’overlay différents).
+- UE 5.8 et plus : les assistants IA (Claude, Cursor, tout client MCP) peuvent lire vos enregistrements et en lancer un : voir [Assistants IA (MCP, UE 5.8+)](#assistants-ia-mcp-ue-58).
 
 ## Votre premier rapport en cinq minutes
 
@@ -259,6 +260,46 @@ signet. **Ouvrir dans Unreal Insights** ouvre la trace du rapport affiché.
   erreur des exécutions avec et sans ; la frame où la trace a démarré est exclue des valeurs.
 - **Copier comme options de lancement** copie la ligne de commande qui enregistre de la même façon dans un build Development empaqueté
   ou un serveur.
+
+## Assistants IA (MCP, UE 5.8+)
+
+À partir d’Unreal Engine 5.8, le plugin donne aux assistants IA (Claude, Cursor, VS Code Copilot ou tout client MCP) un
+accès en lecture à vos enregistrements via le serveur Model Context Protocol du moteur. Posez vos questions simplement, par
+exemple « Pourquoi mon jeu a-t-il saccadé dans le dernier enregistrement ? », « Qu’est-ce qui coûte le plus sur le game
+thread ? » ou « Ma modification a-t-elle empiré les choses ? » ; l’assistant appelle les outils ci-dessous et répond à partir
+de vos enregistrements.
+
+Configuration, une seule fois :
+
+1. Activez **Model Context Protocol** (Édition > Plugins, Experimental) et redémarrez l’éditeur.
+2. Démarrez son serveur : Paramètres du projet > Plugins > Model Context Protocol > **Auto Start Server**, ou lancez l’éditeur
+   avec `-ModelContextProtocolStartServer`. Il écoute sur `http://127.0.0.1:8000/mcp` (connexions locales uniquement).
+3. Connectez votre assistant à cette adresse. Claude Code : `claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`
+
+Les outils se trouvent dans le toolset `GMClientProfilerToolset` (la recherche d’outils du moteur le liste sous `list_toolsets`) :
+
+| Outil | Répond à |
+|---|---|
+| ListCaptures | Enregistrements, du plus récent au plus ancien (filtre par rôle : Editor, Game, Client, Server) |
+| GetCaptureSummary | Chiffres clés (p50, p99, 1 % low, saccades) et corrections recommandées avec leurs preuves |
+| GetHitchCauses | Causes classées par nombre de saccades expliquées et, pour chaque frame de saccade, le chemin d’appel jusqu’au scope qui a grossi |
+| GetHotPaths | Par thread, les scopes au plus grand temps propre, l’arbre d’appels et le temps par type de travail |
+| GetMetricTimeline | N’importe quelle métrique par frame (frame, threads, GPU, GC, chargements, PSO, mémoire) dans le temps |
+| CompareCaptures | Avant/après par métrique, verdict de régression, avertissements si non comparables, page de comparaison |
+| GetRecordingStatus, StartRecording, StopRecording | Enregistrer le Play In Editor (l’assistant demande avant d’enregistrer) |
+
+Les chemins d’appel des saccades et les hot paths n’existent que pour les enregistrements avec une trace Unreal Insights.
+
+Remarques :
+
+- En lecture seule, sauf l’enregistrement : les outils lisent les rapports dans `Saved/Profiling/GMClientProfiler` et ne
+  modifient rien d’autre.
+- Le serveur MCP et son port appartiennent au plugin Model Context Protocol d’Unreal et ne tournent que si vous l’activez et
+  le démarrez ; GM Client Profiler n’ouvre aucun port. Les rapports ne quittent votre machine que si votre assistant les envoie.
+- Sous 5.8, le plugin dépend du plugin expérimental **Toolset Registry** du moteur, que l’éditeur active alors (avec Python
+  Editor Script Plugin, Editor Scripting Utilities et File Sandbox). Pour les laisser désactivés, retirez les modules
+  `GMClientProfilerCoreMCP` et `GMClientProfilerMCP` et l’entrée `ToolsetRegistry` de `GMClientProfiler.uplugin`.
+- Éditeur uniquement, Windows uniquement. Les versions du plugin pour UE 5.4 à 5.7 ne contiennent pas ce toolset.
 
 ## Langues
 

@@ -25,6 +25,7 @@ Unreal Engine のマルチプレイゲームのサーバーティックのコス
 - 開発用ツール専用: Shipping ビルドには含まれません。ポートを開かず、どこにも何も送信しません。専用サーバーはローカルで記録し、
   レポートをディスクに書き出します。
 - GM Client Profiler と併用できます(コンソールの接頭辞、ショートカット、オーバーレイの位置が異なります)。
+- UE 5.8 以上: AI アシスタント(Claude、Cursor などの MCP クライアント)が計測結果を読み、月々のサーバー費用を見積もれます: [AI アシスタント (MCP, UE 5.8+)](#ai-アシスタント-mcp-ue-58) を参照。
 
 ## 5 分で最初のレポート
 
@@ -221,6 +222,54 @@ JSON の要約にも同じ内容が `serverWork` として入っています。
 - トレースは毎フレーム少しコストを加えます。レポートの実行時の設定にオンだったかどうかが出るので、オンの実行とオフの実行を
   誤って比べることはありません。トレースが始まったフレームは数値から除きます。
 - **起動オプションとしてコピー** は、パッケージ化した Development ビルドやサーバーで同じように記録するコマンドラインをコピーします。
+
+## AI アシスタント (MCP, UE 5.8+)
+
+Unreal Engine 5.8 以上では、エンジンの Model Context Protocol サーバーを通じて、AI アシスタント(Claude、Cursor、
+VS Code Copilot など MCP クライアント)が計測結果を読めます。「同時接続 2,000 人だと月のサーバー代はいくら?」
+「プレイヤーごとに一番多く送っているレプリケーションクラスは?」「この変更で接続あたりのバイト数は減った?」のように
+尋ねると、アシスタントが下のツールを呼び出し、計測結果から答えます。
+
+最初に一度だけ設定:
+
+1. **Model Context Protocol** プラグインを有効にし(編集 > プラグイン、Experimental)、エディタを再起動します。
+2. サーバーを開始します: プロジェクト設定 > プラグイン > Model Context Protocol > **Auto Start Server**、またはエディタを
+   `-ModelContextProtocolStartServer` 付きで起動。アドレスは `http://127.0.0.1:8000/mcp` で、この PC 内の接続だけを受け付けます。
+3. アシスタントをこのアドレスに接続します。Claude Code: `claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`
+
+ツールはツールセット `GMNetProfilerToolset` にあります(エンジンのツール検索では `list_toolsets` に表示されます):
+
+| ツール | 答える内容 |
+|---|---|
+| ListCaptures | キャプチャ一覧、新しい順 (ロールで絞り込み: Server、Client、Game、Editor) |
+| GetCaptureSummary | 主要な数値と、根拠付きの推奨修正 |
+| GetConnectionCosts | 接続ごとの毎秒バイト数、多く送るクラスとオブジェクト、接続ごとに最も多く送った 1 秒 |
+| GetBandwidthSpikes | 通常の 2 倍を超えた秒と、そのとき送ったもの |
+| GetServerTickBreakdown | ティック間隔に対する net receive、actor tick、net send; ロス、ping、飽和 |
+| GetServerHiddenWork | 専用サーバー上のアニメーション、エフェクト・サウンドコンポーネント、エフェクトアクター |
+| EstimateServerCost | 入力した人数と価格による月々の送信トラフィックとマシンの費用 |
+| GetCostSavings | 月に最もお金がかかるもの: レプリケーションクラス、ゲームスレッドのスコープ、見えない作業 |
+| CompareCaptures | 指標ごとの前後比較、リグレッション判定、比較ページ |
+| GetRecordingStatus, StartRecording, StopRecording | このエディタでの記録 (記録の前にアシスタントが確認します) |
+
+サーバー費用の見積もりについて:
+
+- プレイヤーが接続した状態で専用サーバーで記録したキャプチャが必要です。価格(GB あたりの送信、マシン 1 時間あたり)と
+  人数はアシスタントがユーザーに尋ねます。プラグインに価格は入っていません。
+- キャプチャが 1 つの場合、レプリケーション時間をプレイヤーあたりの作業、残りのティックを固定の作業とみなします。人数が
+  はっきり異なるサーバーキャプチャをもう 1 つ記録すると、固定分とプレイヤーあたりの分を実測で分けます。
+- 収容人数はサーバーの CPU だけで決めます(メモリと帯域の上限は適用しません)。記録した PC の CPU をサーバーの CPU とみなし、
+  マシンは一日中ピーク人数で数えます。回答には毎回これらの前提と信頼度が付きます。見積書ではなく推定です。
+
+注意:
+
+- 記録を除けば読み取り専用です: ツールは `Saved/Profiling/GMNetProfiler` のレポートだけを読み、ほかは何も変更しません。
+- MCP サーバーとそのポートは Unreal の Model Context Protocol プラグインのもので、有効にして開始したときだけ動きます。
+  GM Net Profiler 自体はポートを開きません。アシスタントが送らない限り、レポートはこの PC の外に出ません。
+- 5.8 ではエンジンの実験的プラグイン **Toolset Registry** に依存するため、エディタがそれを有効にします(Python Editor Script
+  Plugin、Editor Scripting Utilities、File Sandbox も一緒に)。無効のままにするには、`GMNetProfiler.uplugin` から
+  `GMNetProfilerCoreMCP`、`GMNetProfilerMCP` モジュールと `ToolsetRegistry` の項目を削除してください。
+- エディタ専用、Windows 専用。UE 5.4~5.7 版のプラグインにはこのツールセットは含まれません。
 
 ## 言語
 

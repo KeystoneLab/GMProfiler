@@ -22,6 +22,7 @@ Unreal Engine ゲームのフレーム時間、ゲーム / レンダー / RHI �
   (5.8.4 で、サーバーを計測する GM Net Profiler と一緒に試験)。
 - 開発用ツール専用: Shipping ビルドには含まれません。ネットワークポートを開かず、どこにも何も送信しません。
 - GM Net Profiler と併用できます(コンソールの接頭辞、ショートカット、オーバーレイの位置が異なります)。
+- UE 5.8 以上: AI アシスタント(Claude、Cursor などの MCP クライアント)が計測結果を読み、記録を開始できます: [AI アシスタント (MCP, UE 5.8+)](#ai-アシスタント-mcp-ue-58) を参照。
 
 ## 5 分で最初のレポート
 
@@ -250,6 +251,43 @@ Shipping 以外のすべての構成(Debug、DebugGame、Development、Test)で�
 - トレースは毎フレーム少しコストを加えます。レポートの実行時の設定にオンだったかどうかが出るので、オンの実行とオフの実行を
   誤って比べることはありません。トレースが始まったフレームは数値から除きます。
 - **起動オプションとしてコピー** は、パッケージ化した Development ビルドやサーバーで同じように記録するコマンドラインをコピーします。
+
+## AI アシスタント (MCP, UE 5.8+)
+
+Unreal Engine 5.8 以上では、エンジンの Model Context Protocol サーバーを通じて、AI アシスタント(Claude、Cursor、
+VS Code Copilot など MCP クライアント)が計測結果を読めます。「直近のキャプチャでなぜカクついた?」「ゲームスレッドで
+一番重いのは?」「この変更で悪くなった?」のように尋ねると、アシスタントが下のツールを呼び出し、計測結果から答えます。
+
+最初に一度だけ設定:
+
+1. **Model Context Protocol** プラグインを有効にし(編集 > プラグイン、Experimental)、エディタを再起動します。
+2. サーバーを開始します: プロジェクト設定 > プラグイン > Model Context Protocol > **Auto Start Server**、またはエディタを
+   `-ModelContextProtocolStartServer` 付きで起動。アドレスは `http://127.0.0.1:8000/mcp` で、この PC 内の接続だけを受け付けます。
+3. アシスタントをこのアドレスに接続します。Claude Code: `claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`
+
+ツールはツールセット `GMClientProfilerToolset` にあります(エンジンのツール検索では `list_toolsets` に表示されます):
+
+| ツール | 答える内容 |
+|---|---|
+| ListCaptures | キャプチャ一覧、新しい順 (ロールで絞り込み: Editor、Game、Client、Server) |
+| GetCaptureSummary | 主要な数値(p50、p99、1% low、ヒッチ)と、根拠付きの推奨修正 |
+| GetHitchCauses | 説明できるヒッチ数順の原因と、ヒッチフレームごとに増えたスコープまでのコールパス |
+| GetHotPaths | スレッドごとの自己時間の大きいスコープ、コールツリー、作業の種類別の時間 |
+| GetMetricTimeline | フレームごとの指標(フレーム、スレッド、GPU、GC、ロード、PSO、メモリ)の時間推移 |
+| CompareCaptures | 指標ごとの前後比較、リグレッション判定、比較しにくい場合の警告、比較ページ |
+| GetRecordingStatus, StartRecording, StopRecording | PIE の記録 (記録の前にアシスタントが確認します) |
+
+ヒッチのコールパスとホットパスは、Unreal Insights トレースも記録したキャプチャにだけあります。
+
+注意:
+
+- 記録を除けば読み取り専用です: ツールは `Saved/Profiling/GMClientProfiler` のレポートだけを読み、ほかは何も変更しません。
+- MCP サーバーとそのポートは Unreal の Model Context Protocol プラグインのもので、有効にして開始したときだけ動きます。
+  GM Client Profiler 自体はポートを開きません。アシスタントが送らない限り、レポートはこの PC の外に出ません。
+- 5.8 ではエンジンの実験的プラグイン **Toolset Registry** に依存するため、エディタがそれを有効にします(Python Editor Script
+  Plugin、Editor Scripting Utilities、File Sandbox も一緒に)。無効のままにするには、`GMClientProfiler.uplugin` から
+  `GMClientProfilerCoreMCP`、`GMClientProfilerMCP` モジュールと `ToolsetRegistry` の項目を削除してください。
+- エディタ専用、Windows 専用。UE 5.4~5.7 版のプラグインにはこのツールセットは含まれません。
 
 ## 言語
 

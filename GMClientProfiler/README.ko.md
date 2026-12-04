@@ -22,6 +22,7 @@
   (5.8.4 에서 서버를 측정하는 GM Net Profiler 와 함께 시험).
 - 개발용 도구 전용: Shipping 빌드에는 들어가지 않습니다. 네트워크 포트를 열지 않고 어디로도 아무것도 보내지 않습니다.
 - GM Net Profiler 와 함께 쓸 수 있습니다(콘솔 접두어, 단축키, 오버레이 위치가 다름).
+- UE 5.8+: AI 도우미(Claude, Cursor 등 MCP 클라이언트)가 측정 결과를 읽고 녹화를 시작할 수 있습니다: [AI 도우미 (MCP, UE 5.8+)](#ai-도우미-mcp-ue-58) 참고.
 
 ## 5분 만에 첫 리포트
 
@@ -247,6 +248,44 @@ Shipping 을 뺀 모든 구성(Debug, DebugGame, Development, Test)에서 동작
 - 트레이스는 매 프레임 비용을 조금 더합니다. 리포트의 실행 설정에 켜져 있었는지가 나오므로, 켠 실행과 끈 실행을
   실수로 비교하지 않게 됩니다. 트레이스가 시작된 프레임은 수치에서 뺍니다.
 - **실행 옵션으로 복사** 는 패키지한 Development 빌드나 서버에서 똑같이 기록하는 명령줄을 복사합니다.
+
+## AI 도우미 (MCP, UE 5.8+)
+
+Unreal Engine 5.8 이상에서는 엔진의 Model Context Protocol 서버를 통해 AI 도우미(Claude, Cursor, VS Code Copilot 등
+MCP 클라이언트)가 측정 결과를 읽을 수 있습니다. "최근 측정에서 왜 끊겼어?", "게임 스레드에서 제일 비싼 게
+뭐야?", "이번 수정으로 나빠졌어?"처럼 물으면 도우미가 아래 툴을 불러 측정
+결과로 답합니다.
+
+처음 한 번 설정:
+
+1. **Model Context Protocol** 플러그인을 켜고(편집 > 플러그인, Experimental) 에디터를 다시 시작합니다.
+2. 서버를 시작합니다: 프로젝트 설정 > 플러그인 > Model Context Protocol > **Auto Start Server**, 또는 에디터를
+   `-ModelContextProtocolStartServer` 로 실행. 주소는 `http://127.0.0.1:8000/mcp` 이며 이 PC 안의 연결만 받습니다.
+3. 도우미를 이 주소에 연결합니다. Claude Code: `claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`
+
+툴은 `GMClientProfilerToolset` 툴셋에 있습니다(엔진의 툴 검색에서는 `list_toolsets` 에 나옵니다):
+
+| 툴 | 답하는 것 |
+|---|---|
+| ListCaptures | 측정 목록, 최신순 (역할로 거르기: Editor, Game, Client, Server) |
+| GetCaptureSummary | 핵심 숫자(p50, p99, 1% low, 히치)와 권장 수정(근거 포함) |
+| GetHitchCauses | 설명하는 히치 수 순의 원인, 히치 프레임마다 늘어난 스코프까지의 호출 경로 |
+| GetHotPaths | 스레드별 자체 시간이 큰 스코프, 호출 트리, 작업 종류별 시간 |
+| GetMetricTimeline | 프레임별 지표(프레임, 스레드, GPU, GC, 로딩, PSO, 메모리)의 시간 흐름 |
+| CompareCaptures | 지표별 전후 비교, 회귀 판정, 비교하기 어려울 때 경고, 비교 페이지 |
+| GetRecordingStatus, StartRecording, StopRecording | PIE 녹화 (녹화 전에 도우미가 묻습니다) |
+
+히치 호출 경로와 핫 패스는 Unreal Insights 트레이스를 함께 녹화한 측정에만 있습니다.
+
+참고:
+
+- 녹화를 빼면 읽기만 합니다: 툴은 `Saved/Profiling/GMClientProfiler` 의 리포트만 읽고 다른 것은 바꾸지 않습니다.
+- MCP 서버와 포트는 Unreal 의 Model Context Protocol 플러그인 것이며, 켜고 시작했을 때만 동작합니다. GM Client Profiler
+  자체는 포트를 열지 않습니다. 도우미가 보내지 않는 한 리포트는 이 PC 밖으로 나가지 않습니다.
+- 5.8 에서는 엔진의 실험 플러그인 **Toolset Registry** 에 의존하므로 에디터가 이를 켭니다(Python Editor Script Plugin,
+  Editor Scripting Utilities, File Sandbox 도 함께). 끄려면 `GMClientProfiler.uplugin` 에서 `GMClientProfilerCoreMCP`,
+  `GMClientProfilerMCP` 모듈과 `ToolsetRegistry` 항목을 지우세요.
+- 에디터 전용, Windows 전용. UE 5.4~5.7 용 플러그인에는 이 툴셋이 없습니다.
 
 ## 언어
 

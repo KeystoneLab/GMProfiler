@@ -25,6 +25,7 @@ indem verglichen wurde, was eine Seite sendete und die andere empfing (siehe [Ge
 - Nur ein Entwicklungswerkzeug: aus Shipping-Builds ausgeschlossen. Es öffnet keine Ports und sendet nichts; ein Dedicated Server zeichnet
   lokal auf und schreibt seinen Bericht auf die Festplatte.
 - Funktioniert zusammen mit GM Client Profiler (anderes Konsolenpräfix, andere Tastenkürzel und Overlay-Ecke).
+- Ab UE 5.8: KI-Assistenten (Claude, Cursor, jeder MCP-Client) können Ihre Aufzeichnungen lesen und Ihre monatlichen Serverkosten schätzen: siehe [KI-Assistenten (MCP, UE 5.8+)](#ki-assistenten-mcp-ue-58).
 
 ## Der erste Bericht in fünf Minuten
 
@@ -225,6 +226,56 @@ ist darin ein Lesezeichen. **In Unreal Insights öffnen** öffnet den Trace des 
 - Tracing kostet in jedem Frame etwas. Die Einstellungen des Laufs im Bericht sagen, ob es an war, damit Läufe mit und ohne nicht
   versehentlich verglichen werden; der Frame, in dem der Trace startete, bleibt aus den Werten heraus.
 - **Als Startoptionen kopieren** kopiert die Befehlszeile, die in einem gepackten Development-Build oder Server genauso aufzeichnet.
+
+## KI-Assistenten (MCP, UE 5.8+)
+
+Ab Unreal Engine 5.8 gibt das Plugin KI-Assistenten (Claude, Cursor, VS Code Copilot oder jedem MCP-Client) über den
+Model-Context-Protocol-Server der Engine Lesezugriff auf Ihre Aufzeichnungen. Fragen Sie in normalen Worten, zum Beispiel
+„Was kosten mich 2.000 Spieler im Monat?“, „Welche replizierte Klasse sendet jedem Spieler am meisten?“ oder „Hat meine
+Änderung die Bytes pro Verbindung gesenkt?“; der Assistent ruft die Werkzeuge unten auf und antwortet aus Ihren Aufzeichnungen.
+
+Einmal einrichten:
+
+1. **Model Context Protocol** aktivieren (Bearbeiten > Plugins, Experimental) und den Editor neu starten.
+2. Seinen Server starten: Projekteinstellungen > Plugins > Model Context Protocol > **Auto Start Server**, oder den Editor
+   mit `-ModelContextProtocolStartServer` starten. Er lauscht auf `http://127.0.0.1:8000/mcp` (nur lokale Verbindungen).
+3. Den Assistenten mit dieser Adresse verbinden. Claude Code: `claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`
+
+Die Werkzeuge liegen im Toolset `GMNetProfilerToolset` (die Werkzeugsuche der Engine listet es unter `list_toolsets`):
+
+| Werkzeug | Beantwortet |
+|---|---|
+| ListCaptures | Aufzeichnungen, neueste zuerst (Filter nach Rolle: Server, Client, Game, Editor) |
+| GetCaptureSummary | Kennzahlen und die empfohlenen Korrekturen mit ihren Belegen |
+| GetConnectionCosts | Bytes pro Sekunde je Verbindung, die meistsendenden replizierten Klassen und Objekte, die Spitzensekunde jeder Verbindung |
+| GetBandwidthSpikes | Sekunden über dem Doppelten des üblichen Verkehrs und was ihn gesendet hat |
+| GetServerTickBreakdown | Net Receive, Actor Tick, Net Send gegenüber dem Tick-Intervall; Verlust, Ping, Sättigung |
+| GetServerHiddenWork | Animation, Effekt- und Sound-Komponenten und Effekt-Actors auf einem Dedicated Server |
+| EstimateServerCost | Monatliche Egress- und Maschinenkosten für Ihre Spielerzahlen und Preise |
+| GetCostSavings | Was im Monat am meisten Geld kostet: replizierte Klassen, Game-Thread-Scopes, unsichtbare Arbeit |
+| CompareCaptures | Vorher/nachher je Metrik, Regressionsurteil, Vergleichsseite |
+| GetRecordingStatus, StartRecording, StopRecording | In diesem Editor aufzeichnen (der Assistent fragt vor dem Aufzeichnen) |
+
+Zur Schätzung der Serverkosten:
+
+- Sie braucht eine Aufzeichnung auf dem Dedicated Server mit verbundenen Spielern. Der Assistent fragt Sie nach Ihren Preisen
+  (Egress pro GB, Maschine pro Stunde) und Spielerzahlen: Das Plugin enthält keine Preise.
+- Mit einer Aufzeichnung gilt die Replikationszeit als Arbeit pro Spieler und der Rest des Ticks als fest. Zeichnen Sie eine
+  zweite Serveraufzeichnung mit deutlich anderer Spielerzahl auf, werden fester und spielerabhängiger Anteil stattdessen gemessen.
+- Die Kapazität wird nur durch die Server-CPU begrenzt (Speicher- und Bandbreitengrenzen werden nicht angewendet), die CPU des
+  aufzeichnenden Rechners gilt als die des Servers, und Maschinen werden den ganzen Tag für die Spitzenzahl gezählt. Jede Antwort
+  nennt diese Annahmen und eine Zuverlässigkeit. Es ist eine Schätzung, kein Angebot.
+
+Hinweise:
+
+- Bis auf das Aufzeichnen nur lesend: Die Werkzeuge lesen die Berichte in `Saved/Profiling/GMNetProfiler` und ändern
+  sonst nichts.
+- Der MCP-Server und sein Port gehören zum Model-Context-Protocol-Plugin von Unreal und laufen nur, wenn Sie es aktivieren
+  und starten; GM Net Profiler selbst öffnet keinen Port. Berichte verlassen Ihren Rechner nur, wenn Ihr Assistent sie sendet.
+- Unter 5.8 hängt das Plugin vom experimentellen Engine-Plugin **Toolset Registry** ab, das der Editor dann aktiviert (mit
+  Python Editor Script Plugin, Editor Scripting Utilities und File Sandbox). Um sie ausgeschaltet zu lassen, entfernen Sie
+  die Module `GMNetProfilerCoreMCP` und `GMNetProfilerMCP` sowie den Eintrag `ToolsetRegistry` aus `GMNetProfiler.uplugin`.
+- Nur Editor, nur Windows. Die Versionen des Plugins für UE 5.4 bis 5.7 enthalten das Toolset nicht.
 
 ## Sprachen
 

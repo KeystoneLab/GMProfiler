@@ -25,6 +25,7 @@
 - 개발용 도구 전용: Shipping 빌드에는 들어가지 않습니다. 포트를 열지 않고 어디로도 아무것도 보내지 않습니다. 데디케이티드
   서버는 로컬에서 기록하고 리포트를 디스크에 씁니다.
 - GM Client Profiler 와 함께 쓸 수 있습니다(콘솔 접두어, 단축키, 오버레이 위치가 다름).
+- UE 5.8+: AI 도우미(Claude, Cursor 등 MCP 클라이언트)가 측정 결과를 읽고 월 서버 비용을 추정할 수 있습니다: [AI 도우미 (MCP, UE 5.8+)](#ai-도우미-mcp-ue-58) 참고.
 
 ## 5분 만에 첫 리포트
 
@@ -215,6 +216,54 @@ Shipping 을 뺀 모든 구성(Debug, DebugGame, Development, Test)에서 동작
 - 트레이스는 매 프레임 비용을 조금 더합니다. 리포트의 실행 설정에 켜져 있었는지가 나오므로, 켠 실행과 끈 실행을
   실수로 비교하지 않게 됩니다. 트레이스가 시작된 프레임은 수치에서 뺍니다.
 - **실행 옵션으로 복사** 는 패키지한 Development 빌드나 서버에서 똑같이 기록하는 명령줄을 복사합니다.
+
+## AI 도우미 (MCP, UE 5.8+)
+
+Unreal Engine 5.8 이상에서는 엔진의 Model Context Protocol 서버를 통해 AI 도우미(Claude, Cursor, VS Code Copilot 등
+MCP 클라이언트)가 측정 결과를 읽을 수 있습니다. "동접 2,000명이면 한 달 서버비가 얼마야?", "플레이어마다 가장 많이
+보내는 리플리케이션 클래스는?", "이번 수정으로 연결당 바이트가 줄었어?"처럼 물으면 도우미가 아래 툴을 불러 측정
+결과로 답합니다.
+
+처음 한 번 설정:
+
+1. **Model Context Protocol** 플러그인을 켜고(편집 > 플러그인, Experimental) 에디터를 다시 시작합니다.
+2. 서버를 시작합니다: 프로젝트 설정 > 플러그인 > Model Context Protocol > **Auto Start Server**, 또는 에디터를
+   `-ModelContextProtocolStartServer` 로 실행. 주소는 `http://127.0.0.1:8000/mcp` 이며 이 PC 안의 연결만 받습니다.
+3. 도우미를 이 주소에 연결합니다. Claude Code: `claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`
+
+툴은 `GMNetProfilerToolset` 툴셋에 있습니다(엔진의 툴 검색에서는 `list_toolsets` 에 나옵니다):
+
+| 툴 | 답하는 것 |
+|---|---|
+| ListCaptures | 측정 목록, 최신순 (역할로 거르기: Server, Client, Game, Editor) |
+| GetCaptureSummary | 핵심 숫자와 권장 수정(근거 포함) |
+| GetConnectionCosts | 연결별 초당 바이트, 많이 보내는 클래스·오브젝트, 연결마다 가장 많이 보낸 1초 |
+| GetBandwidthSpikes | 평소의 두 배를 넘은 초와 그때 보낸 것 |
+| GetServerTickBreakdown | 틱 간격 대비 net receive, actor tick, net send; 손실, 핑, 포화 |
+| GetServerHiddenWork | 데디케이티드 서버의 애니메이션, 이펙트·사운드 컴포넌트, 이펙트 액터 |
+| EstimateServerCost | 입력한 인원·가격으로 계산한 월 송신 트래픽·머신 비용 |
+| GetCostSavings | 한 달에 돈이 가장 많이 드는 것: 리플리케이션 클래스, 게임 스레드 스코프, 숨은 작업 |
+| CompareCaptures | 지표별 전후 비교, 회귀 판정, 비교 페이지 |
+| GetRecordingStatus, StartRecording, StopRecording | 이 에디터에서 녹화 (녹화 전에 도우미가 묻습니다) |
+
+서버 비용 추정에 대해:
+
+- 플레이어가 접속한 상태에서 데디케이티드 서버로 녹화한 측정이 필요합니다. 가격(GB당 송신, 머신 시간당)과 인원은
+  도우미가 사용자에게 묻습니다. 플러그인에는 가격이 들어 있지 않습니다.
+- 측정이 하나면 리플리케이션 시간을 플레이어당 작업으로, 나머지 틱을 고정 작업으로 봅니다. 인원이 확실히 다른 서버
+  측정을 하나 더 녹화하면 고정·플레이어당 부분을 실제로 측정해 나눕니다.
+- 수용 인원은 서버 CPU만으로 정합니다(메모리·대역폭 한도는 적용 안 함). 녹화한 PC의 CPU를 서버 CPU로 보고, 머신은
+  하루 종일 최대 인원 기준으로 셉니다. 답마다 이 가정과 신뢰도가 함께 나옵니다. 견적이 아니라 추정입니다.
+
+참고:
+
+- 녹화를 빼면 읽기만 합니다: 툴은 `Saved/Profiling/GMNetProfiler` 의 리포트만 읽고 다른 것은 바꾸지 않습니다.
+- MCP 서버와 포트는 Unreal 의 Model Context Protocol 플러그인 것이며, 켜고 시작했을 때만 동작합니다. GM Net Profiler
+  자체는 포트를 열지 않습니다. 도우미가 보내지 않는 한 리포트는 이 PC 밖으로 나가지 않습니다.
+- 5.8 에서는 엔진의 실험 플러그인 **Toolset Registry** 에 의존하므로 에디터가 이를 켭니다(Python Editor Script Plugin,
+  Editor Scripting Utilities, File Sandbox 도 함께). 끄려면 `GMNetProfiler.uplugin` 에서 `GMNetProfilerCoreMCP`,
+  `GMNetProfilerMCP` 모듈과 `ToolsetRegistry` 항목을 지우세요.
+- 에디터 전용, Windows 전용. UE 5.4~5.7 용 플러그인에는 이 툴셋이 없습니다.
 
 ## 언어
 

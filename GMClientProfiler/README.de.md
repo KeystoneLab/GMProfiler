@@ -22,6 +22,7 @@ Frame für Frame mit ihnen abgeglichen (siehe [Genauigkeit](#genauigkeit)).
   und läuft (getestet auf 5.8.4 mit GM Net Profiler, der Server misst).
 - Nur ein Entwicklungswerkzeug: Das Plugin ist aus Shipping-Builds ausgeschlossen. Es öffnet keine Netzwerk-Ports und sendet nichts.
 - Funktioniert zusammen mit GM Net Profiler (anderes Konsolenpräfix, andere Tastenkürzel und Overlay-Ecke).
+- Ab UE 5.8: KI-Assistenten (Claude, Cursor, jeder MCP-Client) können Ihre Aufzeichnungen lesen und eine starten: siehe [KI-Assistenten (MCP, UE 5.8+)](#ki-assistenten-mcp-ue-58).
 
 ## Der erste Bericht in fünf Minuten
 
@@ -260,6 +261,45 @@ der Befehlszeile eines gepackten Builds): Ein Trace startet und stoppt mit jeder
 - Tracing kostet in jedem Frame etwas. Die Einstellungen des Laufs im Bericht sagen, ob es an war, damit Läufe mit und ohne nicht
   versehentlich verglichen werden; der Frame, in dem der Trace startete, bleibt aus den Werten heraus.
 - **Als Startoptionen kopieren** kopiert die Befehlszeile, die in einem gepackten Development-Build oder Server genauso aufzeichnet.
+
+## KI-Assistenten (MCP, UE 5.8+)
+
+Ab Unreal Engine 5.8 gibt das Plugin KI-Assistenten (Claude, Cursor, VS Code Copilot oder jedem MCP-Client) über den
+Model-Context-Protocol-Server der Engine Lesezugriff auf Ihre Aufzeichnungen. Fragen Sie in normalen Worten, zum Beispiel
+„Warum hat mein Spiel in der letzten Aufzeichnung geruckelt?“, „Was ist auf dem Game Thread am teuersten?“ oder „Hat meine
+Änderung es verschlechtert?“; der Assistent ruft die Werkzeuge unten auf und antwortet aus Ihren Aufzeichnungen.
+
+Einmal einrichten:
+
+1. **Model Context Protocol** aktivieren (Bearbeiten > Plugins, Experimental) und den Editor neu starten.
+2. Seinen Server starten: Projekteinstellungen > Plugins > Model Context Protocol > **Auto Start Server**, oder den Editor
+   mit `-ModelContextProtocolStartServer` starten. Er lauscht auf `http://127.0.0.1:8000/mcp` (nur lokale Verbindungen).
+3. Den Assistenten mit dieser Adresse verbinden. Claude Code: `claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`
+
+Die Werkzeuge liegen im Toolset `GMClientProfilerToolset` (die Werkzeugsuche der Engine listet es unter `list_toolsets`):
+
+| Werkzeug | Beantwortet |
+|---|---|
+| ListCaptures | Aufzeichnungen, neueste zuerst (Filter nach Rolle: Editor, Game, Client, Server) |
+| GetCaptureSummary | Kennzahlen (p50, p99, 1% low, Hitches) und die empfohlenen Korrekturen mit ihren Belegen |
+| GetHitchCauses | Ursachen nach Zahl der erklärten Hitches und je Hitch-Frame der Aufrufpfad bis zum gewachsenen Scope |
+| GetHotPaths | Je Thread die Scopes mit der meisten eigenen Zeit, der Aufrufbaum und die Zeit nach Art der Arbeit |
+| GetMetricTimeline | Jede Metrik pro Frame (Frame, Threads, GPU, GC, Laden, PSO, Speicher) im Zeitverlauf |
+| CompareCaptures | Vorher/nachher je Metrik, Regressionsurteil, Warnungen bei nicht vergleichbaren Läufen, Vergleichsseite |
+| GetRecordingStatus, StartRecording, StopRecording | Play In Editor aufzeichnen (der Assistent fragt vor dem Aufzeichnen) |
+
+Aufrufpfade der Hitches und Hot Paths gibt es nur in Aufzeichnungen mit einem Unreal-Insights-Trace.
+
+Hinweise:
+
+- Bis auf das Aufzeichnen nur lesend: Die Werkzeuge lesen die Berichte in `Saved/Profiling/GMClientProfiler` und ändern
+  sonst nichts.
+- Der MCP-Server und sein Port gehören zum Model-Context-Protocol-Plugin von Unreal und laufen nur, wenn Sie es aktivieren
+  und starten; GM Client Profiler selbst öffnet keinen Port. Berichte verlassen Ihren Rechner nur, wenn Ihr Assistent sie sendet.
+- Unter 5.8 hängt das Plugin vom experimentellen Engine-Plugin **Toolset Registry** ab, das der Editor dann aktiviert (mit
+  Python Editor Script Plugin, Editor Scripting Utilities und File Sandbox). Um sie ausgeschaltet zu lassen, entfernen Sie
+  die Module `GMClientProfilerCoreMCP` und `GMClientProfilerMCP` sowie den Eintrag `ToolsetRegistry` aus `GMClientProfiler.uplugin`.
+- Nur Editor, nur Windows. Die Versionen des Plugins für UE 5.4 bis 5.7 enthalten das Toolset nicht.
 
 ## Sprachen
 

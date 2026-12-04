@@ -19,6 +19,7 @@ HTML 报告。报告用通俗的话告诉你：游戏是否正常、问题出在
   GM Net Profiler 一起测试）。
 - 仅为开发工具：Shipping 版本中不包含本插件。它不打开任何网络端口，也不向任何地方发送任何内容。
 - 可与 GM Net Profiler 同时使用（控制台前缀、快捷键和叠加层位置不同）。
+- UE 5.8 及以上：AI 助手（Claude、Cursor 等 MCP 客户端）可以读取录制结果并开始录制：见 [AI 助手 (MCP, UE 5.8+)](#ai-助手-mcp-ue-58)。
 
 ## 五分钟得到第一份报告
 
@@ -219,6 +220,43 @@ HTML 报告。报告用通俗的话告诉你：游戏是否正常、问题出在
   会在录制停止时读取追踪（读取需要内存和一个 CPU 核心，会体现在仍在录制的帧中）。如果游戏先关闭了，在性能分析器窗口中打开该报告时读取。
 - 追踪会给每帧增加一些开销。报告的运行设置会注明是否开启，避免误将开启和未开启的运行相比较；追踪开始的那一帧不计入数值。
 - **复制为启动选项** 会复制在打包的 Development 版本或服务器中以相同方式录制的命令行。
+
+## AI 助手 (MCP, UE 5.8+)
+
+在 Unreal Engine 5.8 及以上版本中，AI 助手（Claude、Cursor、VS Code Copilot 等任何 MCP 客户端）可以通过引擎的
+Model Context Protocol 服务器读取你的录制结果。用平常的话提问即可，例如“最近一次录制为什么卡顿？”“游戏线程上最耗时的是什么？”
+“这次修改让它变差了吗？”；助手会调用下面的工具，并根据你的录制结果回答。
+
+首次设置一次：
+
+1. 启用 **Model Context Protocol** 插件（编辑 > 插件，Experimental），然后重启编辑器。
+2. 启动其服务器：项目设置 > 插件 > Model Context Protocol > **Auto Start Server**，或使用
+   `-ModelContextProtocolStartServer` 启动编辑器。地址为 `http://127.0.0.1:8000/mcp`，只接受本机连接。
+3. 将助手连接到该地址。Claude Code：`claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`
+
+工具位于工具集 `GMClientProfilerToolset` 中（引擎的工具搜索会在 `list_toolsets` 中列出它）：
+
+| 工具 | 回答的内容 |
+|---|---|
+| ListCaptures | 录制列表，最新的在前（按角色筛选：Editor、Game、Client、Server） |
+| GetCaptureSummary | 关键数值（p50、p99、1% low、卡顿）以及附带依据的推荐修复 |
+| GetHitchCauses | 按解释的卡顿数排序的原因，以及每个卡顿帧中直到增长的作用域的调用路径 |
+| GetHotPaths | 每个线程中自身时间最多的作用域、调用树以及按工作类型的时间 |
+| GetMetricTimeline | 任意逐帧指标（帧、线程、GPU、GC、加载、PSO、内存）随时间的变化 |
+| CompareCaptures | 逐项指标的前后对比、回退判定、不可比时的警告、对比页面 |
+| GetRecordingStatus, StartRecording, StopRecording | 录制 PIE（录制前助手会先询问） |
+
+卡顿调用路径和热点路径只存在于同时录制了 Unreal Insights 追踪的录制中。
+
+说明：
+
+- 除录制外均为只读：工具只读取 `Saved/Profiling/GMClientProfiler` 中的报告，不更改其他任何内容。
+- MCP 服务器及其端口属于 Unreal 的 Model Context Protocol 插件，只有在你启用并启动它时才会运行；GM Client Profiler
+  本身不打开任何端口。除非助手发送，报告不会离开你的电脑。
+- 在 5.8 上本插件依赖引擎的实验性插件 **Toolset Registry**，因此编辑器会启用它（同时启用 Python Editor Script Plugin、
+  Editor Scripting Utilities 和 File Sandbox）。若要保持关闭，请从 `GMClientProfiler.uplugin` 中删除
+  `GMClientProfilerCoreMCP`、`GMClientProfilerMCP` 模块和 `ToolsetRegistry` 条目。
+- 仅限编辑器，仅限 Windows。UE 5.4 至 5.7 版本的插件不包含此工具集。
 
 ## 语言
 

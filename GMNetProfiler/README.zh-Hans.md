@@ -22,6 +22,7 @@
     在那里没有编译打包的专用服务器：那需要从源码编译的引擎（见下）。
 - 仅为开发工具：Shipping 版本中不包含。不打开端口，也不向任何地方发送任何内容；专用服务器在本地录制并把报告写到磁盘。
 - 可与 GM Client Profiler 同时使用（控制台前缀、快捷键和叠加层位置不同）。
+- UE 5.8 及以上：AI 助手（Claude、Cursor 等 MCP 客户端）可以读取录制结果并估算每月服务器费用：见 [AI 助手 (MCP, UE 5.8+)](#ai-助手-mcp-ue-58)。
 
 ## 五分钟得到第一份报告
 
@@ -184,6 +185,52 @@ JSON 摘要的 `serverWork` 中也有相同内容。
   （`gm.NetProfiler.Stop`）读取追踪；读取需要内存和一个 CPU 核心，会体现在仍在录制的帧中。如果服务器先关闭了，在性能分析器窗口中打开该报告时读取。
 - 追踪会给每帧增加一些开销。报告的运行设置会注明是否开启，避免误将开启和未开启的运行相比较；追踪开始的那一帧不计入数值。
 - **复制为启动选项** 会复制在打包的 Development 版本或服务器中以相同方式录制的命令行。
+
+## AI 助手 (MCP, UE 5.8+)
+
+在 Unreal Engine 5.8 及以上版本中，AI 助手（Claude、Cursor、VS Code Copilot 等任何 MCP 客户端）可以通过引擎的
+Model Context Protocol 服务器读取你的录制结果。用平常的话提问即可，例如“同时在线 2,000 人，每月服务器费用是多少？”
+“每个玩家发送最多的复制类是哪个？”“这次修改降低了每个连接的字节数吗？”；助手会调用下面的工具，并根据你的录制结果回答。
+
+首次设置一次：
+
+1. 启用 **Model Context Protocol** 插件（编辑 > 插件，Experimental），然后重启编辑器。
+2. 启动其服务器：项目设置 > 插件 > Model Context Protocol > **Auto Start Server**，或使用
+   `-ModelContextProtocolStartServer` 启动编辑器。地址为 `http://127.0.0.1:8000/mcp`，只接受本机连接。
+3. 将助手连接到该地址。Claude Code：`claude mcp add --transport http unreal http://127.0.0.1:8000/mcp`
+
+工具位于工具集 `GMNetProfilerToolset` 中（引擎的工具搜索会在 `list_toolsets` 中列出它）：
+
+| 工具 | 回答的内容 |
+|---|---|
+| ListCaptures | 录制列表，最新的在前（按角色筛选：Server、Client、Game、Editor） |
+| GetCaptureSummary | 关键数值以及附带依据的推荐修复 |
+| GetConnectionCosts | 每个连接每秒的字节数、发送最多的类和对象、每个连接发送最多的那一秒 |
+| GetBandwidthSpikes | 超过平时两倍的秒，以及那时发送了什么 |
+| GetServerTickBreakdown | 相对于 tick 间隔的 net receive、actor tick、net send；丢包、ping、饱和 |
+| GetServerHiddenWork | 专用服务器上的动画、特效与声音组件以及特效 Actor |
+| EstimateServerCost | 按你的人数和价格计算的每月出站流量与机器费用 |
+| GetCostSavings | 每月花钱最多的项目：复制类、游戏线程作用域、无人看见的工作 |
+| CompareCaptures | 逐项指标的前后对比、回退判定、对比页面 |
+| GetRecordingStatus, StartRecording, StopRecording | 在此编辑器中录制（录制前助手会先询问） |
+
+关于服务器费用估算：
+
+- 需要在有玩家连接时于专用服务器上录制的数据。价格（每 GB 出站流量、每台机器每小时）和人数由助手询问你；插件中不包含任何价格。
+- 只有一份录制时，复制时间被视为每个玩家的工作，其余 tick 时间被视为固定工作。再录制一份玩家人数明显不同的服务器录制，
+  就会实际测出固定部分和每个玩家的部分。
+- 容量只按服务器 CPU 计算（不考虑内存和带宽上限），录制所用电脑的 CPU 被视为服务器的 CPU，机器按全天高峰人数计算。
+  每个回答都会列出这些假设和可信度。这是估算，不是报价。
+
+说明：
+
+- 除录制外均为只读：工具只读取 `Saved/Profiling/GMNetProfiler` 中的报告，不更改其他任何内容。
+- MCP 服务器及其端口属于 Unreal 的 Model Context Protocol 插件，只有在你启用并启动它时才会运行；GM Net Profiler
+  本身不打开任何端口。除非助手发送，报告不会离开你的电脑。
+- 在 5.8 上本插件依赖引擎的实验性插件 **Toolset Registry**，因此编辑器会启用它（同时启用 Python Editor Script Plugin、
+  Editor Scripting Utilities 和 File Sandbox）。若要保持关闭，请从 `GMNetProfiler.uplugin` 中删除
+  `GMNetProfilerCoreMCP`、`GMNetProfilerMCP` 模块和 `ToolsetRegistry` 条目。
+- 仅限编辑器，仅限 Windows。UE 5.4 至 5.7 版本的插件不包含此工具集。
 
 ## 语言
 
